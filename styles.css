@@ -1,4 +1,5 @@
 :root {
+  color-scheme: light;
   --color-page: #f3f5f9;
   --color-card: #ffffff;
   --color-text: #263248;
@@ -8,7 +9,43 @@
   --color-accent-hover: #4058d2;
   --color-danger: #d34b59;
   --color-danger-hover: #fff0f1;
+  --color-on-accent: #ffffff;
+  --color-focus: rgb(82 107 232 / 28%);
   --shadow-card: 0 12px 32px rgb(34 49 80 / 9%);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --color-page: #121722;
+    --color-card: #1c2432;
+    --color-text: #e8edf5;
+    --color-muted: #a4afc2;
+    --color-border: #354154;
+    --color-accent: #8193ff;
+    --color-accent-hover: #9aa8ff;
+    --color-danger: #ff8791;
+    --color-danger-hover: #3a2932;
+    --color-on-accent: #151a2c;
+    --color-focus: rgb(129 147 255 / 38%);
+    --shadow-card: 0 12px 32px rgb(0 0 0 / 28%);
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-page: #121722;
+  --color-card: #1c2432;
+  --color-text: #e8edf5;
+  --color-muted: #a4afc2;
+  --color-border: #354154;
+  --color-accent: #8193ff;
+  --color-accent-hover: #9aa8ff;
+  --color-danger: #ff8791;
+  --color-danger-hover: #3a2932;
+  --color-on-accent: #151a2c;
+  --color-focus: rgb(129 147 255 / 38%);
+  --shadow-card: 0 12px 32px rgb(0 0 0 / 28%);
 }
 
 * {
@@ -37,10 +74,36 @@ body {
   box-shadow: var(--shadow-card);
 }
 
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
 h1 {
-  margin: 0 0 24px;
+  margin: 0;
   font-size: 1.65rem;
-  text-align: center;
+}
+
+.btn-theme {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  padding: 7px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-card);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.btn-theme:hover {
+  border-color: var(--color-accent);
 }
 
 .todo-form {
@@ -61,7 +124,7 @@ h1 {
 .todo-input:focus-visible,
 button:focus-visible,
 .todo-item input:focus-visible {
-  outline: 3px solid rgb(82 107 232 / 28%);
+  outline: 3px solid var(--color-focus);
   outline-offset: 2px;
 }
 
@@ -70,7 +133,7 @@ button:focus-visible,
   border: 0;
   border-radius: 9px;
   background: var(--color-accent);
-  color: #ffffff;
+  color: var(--color-on-accent);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
@@ -80,11 +143,38 @@ button:focus-visible,
   background: var(--color-accent-hover);
 }
 
+.filters {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.btn-filter {
+  flex: 1;
+  padding: 8px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-card);
+  color: var(--color-muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.btn-filter:hover {
+  color: var(--color-text);
+}
+
+.btn-filter.is-active {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
 .todo-list {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  margin: 22px 0 0;
+  margin: 16px 0 0;
   padding: 0;
   list-style: none;
 }
@@ -171,5 +261,18 @@ button:focus-visible,
 
   .app {
     padding: 24px 18px;
+  }
+
+  .app-header {
+    align-items: flex-start;
+  }
+
+  h1 {
+    font-size: 1.4rem;
+  }
+
+  .btn-theme {
+    padding: 6px 8px;
+    font-size: 0.8rem;
   }
 }

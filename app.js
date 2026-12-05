@@ -1,12 +1,20 @@
 const STORAGE_KEY = 'simple-todo-list';
+const THEME_STORAGE_KEY = 'simple-todo-theme';
 
 const form = document.getElementById('todo-form');
 const input = document.getElementById('todo-input');
 const list = document.getElementById('todo-list');
 const emptyState = document.getElementById('empty-state');
 const remainingCount = document.getElementById('remaining-count');
+const themeToggle = document.getElementById('theme-toggle');
+const themeIcon = document.getElementById('theme-icon');
+const themeLabel = document.getElementById('theme-label');
+const filterButtons = document.querySelectorAll('.btn-filter');
+const colorScheme = window.matchMedia('(prefers-color-scheme: dark)');
 
 let todos = loadTodos();
+let currentFilter = 'all';
+let hasManualTheme = false;
 
 function loadTodos() {
   try {
@@ -33,10 +41,55 @@ function saveTodos() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(todos));
 }
 
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  const isDark = theme === 'dark';
+
+  themeIcon.textContent = isDark ? '☀️' : '🌙';
+  themeLabel.textContent = isDark ? '淺色模式' : '深色模式';
+  themeToggle.setAttribute('aria-pressed', String(isDark));
+}
+
+function initializeTheme() {
+  const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+  hasManualTheme = savedTheme === 'light' || savedTheme === 'dark';
+
+  if (hasManualTheme) {
+    applyTheme(savedTheme);
+    return;
+  }
+
+  applyTheme(colorScheme.matches ? 'dark' : 'light');
+}
+
+function getVisibleTodos() {
+  if (currentFilter === 'active') {
+    return todos.filter((todo) => !todo.completed);
+  }
+  if (currentFilter === 'completed') {
+    return todos.filter((todo) => todo.completed);
+  }
+  return todos;
+}
+
+function getEmptyMessage() {
+  if (todos.length === 0) {
+    return '還沒有任何待辦事項,新增一個吧!';
+  }
+  if (currentFilter === 'active') {
+    return '太棒了，沒有未完成的待辦事項！';
+  }
+  if (currentFilter === 'completed') {
+    return '還沒有已完成的待辦事項。';
+  }
+  return '還沒有任何待辦事項,新增一個吧!';
+}
+
 function renderTodos() {
   list.replaceChildren();
 
-  todos.forEach((todo) => {
+  const visibleTodos = getVisibleTodos();
+  visibleTodos.forEach((todo) => {
     const item = document.createElement('li');
     item.className = todo.completed ? 'todo-item completed' : 'todo-item';
     item.dataset.id = todo.id;
@@ -60,9 +113,39 @@ function renderTodos() {
     list.append(item);
   });
 
-  emptyState.hidden = todos.length > 0;
+  emptyState.hidden = visibleTodos.length > 0;
+  emptyState.textContent = getEmptyMessage();
   remainingCount.textContent = `未完成:${todos.filter((todo) => !todo.completed).length} 項`;
 }
+
+function setFilter(filter) {
+  currentFilter = filter;
+
+  filterButtons.forEach((button) => {
+    const isActive = button.dataset.filter === filter;
+    button.classList.toggle('is-active', isActive);
+    button.setAttribute('aria-pressed', String(isActive));
+  });
+
+  renderTodos();
+}
+
+themeToggle.addEventListener('click', () => {
+  const nextTheme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  hasManualTheme = true;
+  applyTheme(nextTheme);
+  localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
+});
+
+colorScheme.addEventListener('change', (event) => {
+  if (!hasManualTheme) {
+    applyTheme(event.matches ? 'dark' : 'light');
+  }
+});
+
+filterButtons.forEach((button) => {
+  button.addEventListener('click', () => setFilter(button.dataset.filter));
+});
 
 form.addEventListener('submit', (event) => {
   event.preventDefault();
@@ -110,4 +193,5 @@ list.addEventListener('click', (event) => {
   renderTodos();
 });
 
+initializeTheme();
 renderTodos();
