@@ -4,7 +4,7 @@
 
 ## 線上展示
 
-GitHub Pages 展示頁：`https://<你的帳號>.github.io/<你的repo名稱>/`
+GitHub Pages 展示頁：`https://godbow.github.io/20261205-bootcamp-agent-mode-mcp/`
 
 > 此網址為佔位內容；部署至 GitHub Pages 後，請替換為實際網址。
 
